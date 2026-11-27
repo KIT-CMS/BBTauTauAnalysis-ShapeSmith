@@ -172,6 +172,17 @@ class TauSwitches(_EmbeddedChannels, _FakeFactorProcesses, BaseModel):
     # the jet fakes of the same-sign region from its anti-isolated part times the fake factor (region
     # same_sign_anti_iso), so that the same-sign region has a prediction (NV4, a weak hint); needs jet_fakes: ff
     ff_same_sign: bool = False
+    # NV4b, way B (v8 spec V37): the jet-fake weight from the fake-factor friend columns <nn_prefix>fake_factor*, whose
+    # fractions are measured per NN category and score of the model (fractions_<prefix><channel>.json.gz of the payload,
+    # ff_nn_fractions.py); needs nn_friend and a fake-factor weight (jet_fakes: ff or ff_transfer)
+    ff_nn_fractions: bool = False
+    # the measurement of those fractions (ff_nn_fractions.py, scripts/ff_nn_fractions.py): the unweighted fraction region
+    # of every leg with the score per class of every model of nn_friend_prefixes (else nn_prefix), which replace the
+    # control variables (yield stays); ff_fraction_payload:
+    # the inclusive fake-factor payload ({year} and {channel} filled) whose edges the check variables of the inclusive
+    # fractions take (none: no check variables); needs jet_fakes: mc and nn_friend
+    ff_fraction_regions: bool = False
+    ff_fraction_payload: str | None = None
 
     @model_validator(mode="after")
     def _nn_categories_need_the_nn_friend(self) -> TauSwitches:
@@ -256,6 +267,23 @@ class TauSwitches(_EmbeddedChannels, _FakeFactorProcesses, BaseModel):
         if self.ff_transfer and self.jet_fakes != "mc":
             raise ValueError("ff_transfer requires jet_fakes: mc (the MC jet fakes in the anti-isolated region)")
         return self
+
+    @model_validator(mode="after")
+    def _ff_nn_fraction_switches(self) -> TauSwitches:
+        if self.ff_nn_fractions and not self.nn_friend:
+            raise ValueError("ff_nn_fractions requires nn_friend: true (the fake factors of the model's NN categories)")
+        if self.ff_nn_fractions and not (self.jet_fakes == "ff" or self.ff_transfer):
+            raise ValueError("ff_nn_fractions requires a fake-factor weight: jet_fakes: ff or ff_transfer: true")
+        if self.ff_fraction_regions and not (self.jet_fakes == "mc" and self.nn_friend):
+            raise ValueError("ff_fraction_regions requires jet_fakes: mc and nn_friend: true (the MC processes and the NN classes in the anti-isolated region)")
+        if self.ff_fraction_payload is not None and not self.ff_fraction_regions:
+            raise ValueError("ff_fraction_payload requires ff_fraction_regions: true")
+        return self
+
+    @property
+    def ff_prefix(self) -> str:
+        """The prefix of the fake-factor friend columns the jet fakes read: the model's with ff_nn_fractions, else none."""
+        return self.nn_prefix if self.ff_nn_fractions else ""
 
     @model_validator(mode="after")
     def _output_switches(self) -> TauSwitches:

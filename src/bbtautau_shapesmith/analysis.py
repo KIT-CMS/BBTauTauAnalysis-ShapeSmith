@@ -10,7 +10,7 @@ from pathlib import Path
 from shapesmith.config import RunConfig
 from shapesmith.model import ABCD, Analysis, AnalysisError, Category, Channel, CrossSection, DataMinus, Process, Sample, TemplateShift
 
-from bbtautau_shapesmith import cuts, dilepton
+from bbtautau_shapesmith import cuts, dilepton, ff_nn_fractions
 from bbtautau_shapesmith.constants import (
     BTAG_BINS, CONTROL_CHANNELS, EVENT_KEY, FF_COLUMNS, FF_RAW_COLUMNS, LT_CHANNELS, LUMI_PB, NN_CLASS_COLUMN, NN_SCORE_COLUMN, PREFIRING_NUISANCE, TAU_CHANNELS, YEAR, check_era,
 )
@@ -85,7 +85,7 @@ def friend_columns(name: str, switches: TauSwitches) -> tuple[str, ...]:
     anti-isolated region books no kinematic shift (V31), so the fake factors are demanded only if that changes."""
     if name not in TAU_CHANNELS:
         return ()
-    fake_factors = (*FF_COLUMNS.values(), *FF_RAW_COLUMNS.values()) if switches.jet_fakes == "ff" or switches.ff_transfer else ()
+    fake_factors = tuple(switches.ff_prefix + c for c in (*FF_COLUMNS.values(), *FF_RAW_COLUMNS.values())) if switches.jet_fakes == "ff" or switches.ff_transfer else ()
     return nn_output_columns(switches) + (FASTMTT_VARIABLES if switches.fastmtt_friend else ()) + fake_factors
 
 
@@ -138,7 +138,7 @@ def column_variations(name: str, era: str, switches: TauSwitches, channel_sample
         shifts += embedding_id_variations(name, era)
     fakes = ff_variations(name, era, switches.wjets) if switches.jet_fakes == "ff" or switches.ff_transfer else ()
     if (switches.study_uncertainties and switches.jet_fakes == "ff") or switches.ff_transfer:
-        fakes += ff_dm_nonclosure_variations(name, era, ff_variant(switches.wjets))
+        fakes += ff_dm_nonclosure_variations(name, era, ff_variant(switches.wjets), switches.ff_prefix)
     pseudo = pseudo_shift_variations(name, era, switches.embedded(name), nn_output_columns(switches)) if switches.pseudo_shifts else ()
     return shifts + fakes + pseudo
 
@@ -211,22 +211,27 @@ def channel(name: str, era: str, switches: TauSwitches, channel_samples: tuple[S
     baseline = cuts.baseline_cuts(name, era)
     payload = switches.nn_ff_payload.replace("{year}", YEAR[era]).replace("{channel}", name) if switches.nn_ff_payload is not None else None
     regions = (
-        cuts.regions(name, switches.jet_fakes, switches.ff_type)
+        cuts.regions(name, switches.jet_fakes, switches.ff_type, switches.ff_prefix)
         + (cuts.diagnostic_regions(name) if switches.control_regions else ())
-        + ((cuts.fake_factor_region(name, switches.ff_type),) if switches.ff_transfer else ())
-        + ((cuts.same_sign_fake_factor_region(name, switches.ff_type),) if switches.ff_same_sign else ())
+        + ((cuts.fake_factor_region(name, switches.ff_type, switches.ff_prefix),) if switches.ff_transfer else ())
+        + ((cuts.same_sign_fake_factor_region(name, switches.ff_type, switches.ff_prefix),) if switches.ff_same_sign else ())
         + (fraction_regions(payload, name) if payload is not None else ())
+        + (ff_nn_fractions.regions(name) if switches.ff_fraction_regions else ())
     )
     estimates = estimators(name, era, table, switches)
     blinded = nn_score_blinding(nn_classes(switches), switches.nn_prefix, baseline, regions, estimates) if switches.nn_friend else None
     if switches.nn_validation:
         variables = validation_variables(name, switches.fastmtt_friend)
-    elif switches.nn_outputs:  # the outputs replace the control variables, as the inputs do in nn_validation
+    elif switches.nn_outputs or switches.ff_fraction_regions:  # the outputs (or the fraction variables) replace the control variables, as the inputs do in nn_validation
         variables = {"yield": control_variables()["yield"]}
     else:
         variables = control_variables(switches.nn_friend, switches.diagnostics, switches.fastmtt_friend, switches.nn_prefix, blinded)
     if switches.nn_outputs:
         variables = {**variables, **output_controls(name, era, switches, blinded)}
+    if switches.ff_fraction_regions:
+        inclusive = switches.ff_fraction_payload.replace("{year}", YEAR[era]).replace("{channel}", name) if switches.ff_fraction_payload is not None else None
+        prefixes = switches.nn_friend_prefixes or [switches.nn_prefix]
+        variables = {**variables, **ff_nn_fractions.variables(name, prefixes, len(nn_classes(switches)), inclusive)}
     own = tuple(s for s in channel_samples if s.group in groups)
     highpt = tau_highpt_variations(name, era) if shift_nuisances(switches) else ()  # V35: it comes with the shift model of v8
     return Channel(

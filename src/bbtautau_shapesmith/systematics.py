@@ -466,10 +466,11 @@ def embedding_id_variations(channel: str, era: str) -> tuple[ColumnVariation, ..
     return result
 
 
-def ff_dm_nonclosure_variations(channel: str, era: str, variant: str) -> tuple[ColumnVariation, ...]:
+def ff_dm_nonclosure_variations(channel: str, era: str, variant: str, prefix: str = "") -> tuple[ColumnVariation, ...]:
     """The residual decay-mode non-closure of the fake factors after all corrections (study_uncertainties
     FF_DM_NONCLOSURE): Up multiplies the fake factor of each leg by 1 + shift(DM of the leg), Down by 1 - shift; per
-    channel and year (one 2016 measurement). Channels whose decay-mode closure holds (et) have none."""
+    channel and year (one 2016 measurement). Channels whose decay-mode closure holds (et) have none. `prefix`: the
+    fake-factor columns of an NN model (switch ff_nn_fractions)."""
     table = study_sizes.FF_DM_NONCLOSURE[variant][YEAR[era]].get(channel)
     if table is None:
         return ()
@@ -478,7 +479,7 @@ def ff_dm_nonclosure_variations(channel: str, era: str, variant: str) -> tuple[C
     for direction, sign in (("Up", 1), ("Down", -1)):
         derived = {}
         for leg in TAU_LEGS[channel]:
-            column = FF_COLUMNS["lt"] if channel in LT_CHANNELS else FF_COLUMNS[f"tt_{leg}"]
+            column = prefix + (FF_COLUMNS["lt"] if channel in LT_CHANNELS else FF_COLUMNS[f"tt_{leg}"])
             dm = f"tau_decaymode_{leg}"
             bins = {0: f"({dm} == 0)", 1: f"(({dm} == 1) | ({dm} == 2))", 10: f"({dm} == 10)", 11: f"({dm} == 11)"}
             shift = " + ".join(f"{bins[d]} * {sign * value!r}" for d, value in table[str(leg)].items())

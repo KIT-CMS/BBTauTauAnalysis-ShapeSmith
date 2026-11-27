@@ -221,6 +221,9 @@ Switches of the tau run YAML (typed in `switches.py`; an unknown or mistyped swi
 | `nn_blinding` | path with `{era}` | the `blinding.json` of the run's datacards: its edges show the `lo` part of the HH categories in the nominal region (without it they hide every event there); needs `nn_outputs` |
 | `nn_ff_payload` | path with `{year}`, `{channel}` | the fake-factor payload of the friend: the regions `anti_iso_ttbar_fraction(_up)`, the anti-isolated region weighted by its ttbar fraction (NV4b); needs `nn_outputs` |
 | `ff_same_sign` | `false` (default), `true` | the jet fakes of the same-sign region from its anti-isolated part times the fake factor (region `same_sign_anti_iso`); needs `jet_fakes: ff` |
+| `ff_nn_fractions` | `false` (default), `true` | the jet fakes weighted with the fake-factor friend columns `<nn_prefix>fake_factor*`, whose fractions are those of the model's NN category and score (v8 spec V37, NV4b way B; payload `fractions_<prefix><channel>.json.gz`); also the decay-mode non-closure; needs `nn_friend` and `jet_fakes: ff` or `ff_transfer` |
+| `ff_fraction_regions` | `false` (default), `true` | the measurement of those fractions (`ff_nn_fractions.py`, `scripts/ff_nn_fractions.py`): the unweighted fraction region of every leg (`ff_fraction_ar`, tt `ff_fraction_ar_1/_2`) with the score per class of every model of `nn_friend_prefixes` (`FFfrac_<prefix><k>`), which replace the control variables (`yield` stays); needs `jet_fakes: mc` and `nn_friend` |
+| `ff_fraction_payload` | path with `{year}`, `{channel}` | the inclusive fake-factor payload whose edges the check variables `FFfrac_incl<s>_<j>` take (the inclusive fractions recomputed from the run); needs `ff_fraction_regions` |
 
 **em as the ttbar control channel.** A tau run YAML can list `em` in `channels` (e.g. `[et, mt, tt, em]`). It is a
 control channel (`Analysis.control_channels`): `datacards` and `fit` put it into every final state, never into one of
@@ -731,6 +734,7 @@ The validation of the NN inputs before the first v7b training (`docs/nn_limit_sp
 |---|---|---|
 | `smrun2_binned_v7b_ff_nn_validation.yaml` | the signal region of the FF run (EMB in et/mt, jetFakes of `ff_v7b`, S0 systematics) | NV1 and NV3 in the SR, NV2 in the SR, D6 |
 | `smrun2_binned_v7b_nn_validation_control.yaml` | the emb control run with the control regions, `ff_transfer` (anti_iso x FF of `ff_v7b`) | NV1 in btag0_os_pass, w_highmt_pass and lepton_antiiso, the MC jet fakes AR/SR, D6; with `-s switches.embedding=false` the EMB width of NV3 |
+| `smrun2_binned_v7b_nn_ff_fractions.yaml` | mc mode on copies of the input-validation skims with the pseudo NN friend of M3 and AB_NV1, `ff_fraction_regions` | the fake-factor fractions per NN category and score (v8 spec V37): `scripts/ff_nn_fractions.py` |
 | `smrun2_binned_v7b_dilepton_nn_validation.yaml` | em, mm, ee with >= 2 jets | NV2 (em_tt btag1/btag2, mm/ee), NV3 in em and mm, D6 |
 
 Each has its own re-skim under `/ceph/sdaigler/shapesmith_test/nn-validate/` (the pseudo-shifts move events across the
