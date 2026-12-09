@@ -92,6 +92,10 @@
   "smrun2_binned_v7b_ff_w_nn_m0_v1/2016preVFP": "87d4af494c5624b145f3f30d71a48e658d03c08f9818bc907ac40d5dab84e36d",
   "smrun2_binned_v7b_ff_w_nn_m0_v1/2017": "795275cdfa4f03497f3cd364bb3877e35c8ea9d0925f1d5f6e69905b44e40f55",
   "smrun2_binned_v7b_ff_w_nn_m0_v1/2018": "c94e3cb36f44e1733841ee0d42cf3c23bcf38584a7163cd2e9947684f0ab2765",
+  "smrun2_binned_v7b_nn_ff_fractions/2016postVFP": "9287b05144002cc9095b61c139f1d4605145dcdeaa91bcd0bf2e86ec391def55",
+  "smrun2_binned_v7b_nn_ff_fractions/2016preVFP": "893c821b541c8d64eb58707c3dc09491b4fd41ba3d791dd640f344725658d404",
+  "smrun2_binned_v7b_nn_ff_fractions/2017": "87dd328c8aa52bb86668e1882ba87b61f2e983bc2358c0b85b6e8b5a1ab964a2",
+  "smrun2_binned_v7b_nn_ff_fractions/2018": "fedc590fbc5185fa22e6499be04f13beef8ecced7a626ea5cb0c03ad1e2bc14a",
   "smrun2_binned_v7b_nn_m0k4_nv4_control/2016postVFP": "91f115757d22321be92c411f82f493d65c9213ca9c406d9e0bf1009eedc78e21",
   "smrun2_binned_v7b_nn_m0k4_nv4_control/2016preVFP": "b90c12e110cbc515e1b9971ecf269cc72b5dc04638c61c0328358f98c601414c",
   "smrun2_binned_v7b_nn_m0k4_nv4_control/2017": "f96fc020b46563689fc3bed8249b430ced5180ad577f8c964e53802d667c5aec",
@@ -108,6 +112,14 @@
   "smrun2_binned_v7b_noemb/2016preVFP": "74616bf3173b3ac0fea82c5cce1003125e8c044f276d6809013f5c17852c0e7c",
   "smrun2_binned_v7b_noemb/2017": "79acdd1a15111b4eeb1c5d443f53a2205c565048a96f49eb0748127426d50c06",
   "smrun2_binned_v7b_noemb/2018": "3af87ddfb045a8519139c504bb84cb35f576f124c41d23cf457e28448a2af740",
+  "smrun2_binned_v8_ff_nn/2016postVFP": "658af931971517c2ce6ee7c9a08906d8bb4f25785df0dd06a17f7b9bfdb80ba0",
+  "smrun2_binned_v8_ff_nn/2016preVFP": "62f33de8006c0cd2185d2474b12b2b332403e9bba5a6be05d27c0081d7d1bccf",
+  "smrun2_binned_v8_ff_nn/2017": "2a9b6a241a8b9f7cdab4bfa51975f2f75238a7adbd6096e2346878fc3db34df9",
+  "smrun2_binned_v8_ff_nn/2018": "5631e7b85f54b70ad129b9a864b02a378f0cc0bd358173b088580a49079970c1",
+  "smrun2_binned_v8_ff_w_nn/2016postVFP": "78eb3fbda4dfdbe0844338c9ac6f7995180370203ba6bb6095a1d8b70250c6b5",
+  "smrun2_binned_v8_ff_w_nn/2016preVFP": "1413618d5dce60c5e9e3ca62d6c9bd808cbef4edbe9344c4a1c7a0507c9c6e4b",
+  "smrun2_binned_v8_ff_w_nn/2017": "a88595d33fcfe5a5204f158f922aafcf4dd16c9cb74a87f7d644f566132591e4",
+  "smrun2_binned_v8_ff_w_nn/2018": "3a9274be240ddab9c1e77c1d3e08e2c88dc58e4b56ff403615530ab46569af86",
   "smrun2_tau_id_v1_id_es/2016postVFP": "102695e8c1845332f8ab22635252f48f051d3d3d9e51e4c4dbc7b1991862a8fe",
   "smrun2_tau_id_v1_id_es/2016preVFP": "a112f2508a1c78364b2be3e37cd7f6a60b9290fd75be2f98ad61055f573cdc2e",
   "smrun2_tau_id_v1_id_es/2017": "4e95ff9f6aef4901394162553ca4ee587d46cd6a0c21ae7531ec7798be2618e5",
@@ -126,5 +138,5 @@
   "smrun2_tau_id_v2_trigger/2018": "03736c046fbd0c7c7b04b05e109f55fa95ea716d579647c7ba12782f0bb44d0f",
   "tau_id_es_2018/2018": "2dff60063fb0cf46ad39facf3c5e787db80eaa02047bb3709dd5fa5ae6db4f8f"
  },
- "state": "analysis 8c60aae, core 2146f73 (feat/nn-export before the v8 shift model)"
+ "state": "analysis 8c60aae, core 2146f73 (feat/nn-export before the v8 shift model); added later: smrun2_binned_v7b_nn_ff_fractions (722f030), smrun2_binned_v8_ff_nn and smrun2_binned_v8_ff_w_nn (W9)"
 }

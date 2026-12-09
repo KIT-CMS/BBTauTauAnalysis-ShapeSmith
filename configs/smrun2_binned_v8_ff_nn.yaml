@@ -1,0 +1,45 @@
+# Shift production v8 (v8 spec SH21; README "Shift production v8"): the NN run of smrun2_binned_v7b_ff_nn_m0_v1.yaml on
+# the production smrun2_binned_v8, one n-tuple base for data, MC and embedding (P6a, P6c, P6d), the friends fastmtt,
+# ff_v8 and nn_v8 (P7-P9; ff_v8 carries the fake factors with the fractions of each model's NN category and score, V37,
+# read with ff_nn_fractions; the data read ff_v8_data, produced again with the FF shifts on 2026-12-06: the data FF
+# friends of P7-P9 ran with --shifts None). The model is one column prefix of nn_v8 (CROWN sm_nn_classifier MODELS): M3 here, AB_NV1
+# with its own output_dir; the skims keep the columns of both, so one skim serves both models:
+#   -s switches.nn_prefix=nn_m0k4abnv1_ -s "output_dir=/ceph/sdaigler/shapesmith/smrun2_binned_v8/output/tau_ff_nn_abnv1/{era}"
+# The class order of a model against its CROWN payload (a check only):
+#   -s "switches.nn_manifest=<CROWN bbtautau>/payloads/nn_classifier/m3_abnv1_20261113/{era}/{channel}/manifest.json"
+#   (AB_NV1: m0_k4_v7b5_wp_abnv1)
+# The variant with W+jets fake factors (friend ff_v8_w) is smrun2_binned_v8_ff_w_nn.yaml, with its own skims (the two
+# friends name their columns alike).
+#   shapesmith skim -c configs/smrun2_binned_v8_ff_nn.yaml -s era=<era>
+#   shapesmith hist / estimate / datacards / fit -c configs/smrun2_binned_v8_ff_nn.yaml -s era=<era>
+#   shapesmith combine -c configs/smrun2_binned_v8_ff_nn.yaml --era 2016preVFP --era 2016postVFP --era 2017 --era 2018 \
+#       -o /ceph/sdaigler/shapesmith/smrun2_binned_v8/combination/ff_nn_m3
+# Systematics stage S1 (NN spec 8, v8 spec 6.1): every CROWN shift of the v8 table (shift_set v8, crown_shifts), the
+# signal theory, the ttbar parton shower, the top-pT shape and the heavy-flavour normalisation. The S0 cards of the same
+# production (S0 regression, v8 spec 9.3: every shift declared only, the inclusive fake factors as in v7b) need skims of
+# their own (the stand-ins of the embedding shifts are column variations the S1 skims do not record) and an own
+# output_dir:
+#   -s switches.crown_shifts=false -s "switches.signal_theory=[]" -s switches.ttbar_parton_shower=false \
+#   -s switches.ttbar_shape=false -s switches.heavy_flavour=false -s switches.ff_nn_fractions=false \
+#   -s "skim_dir=/ceph/sdaigler/shapesmith/smrun2_binned_v8/skims/tau_ff_nn_s0/{era}" \
+#   -s "output_dir=/ceph/sdaigler/shapesmith/smrun2_binned_v8/output/tau_ff_nn_m3_s0/{era}"
+analysis: bbtautau_shapesmith.analysis:build
+era: "2018"
+channels: [et, mt, tt, em]                                # em: the ttbar control channel (in every final state)
+switches: {sample_lists: ["sm_{era}_binned", "sm_{era}_borrowed", "sm_{era}_embedding"], jet_fakes: ff, embedding: [et, mt], nn_friend: true, fastmtt_friend: true, fit_categories: nn, control_regions: false, dy_correction: njets_btag, study_uncertainties: true, symmetrise_ff_shifts: true, ff_processes: [QCD, ttbar],
+           shift_set: v8, crown_shifts: true, signal_theory: [qcd_scale, parton_shower, pdf], ttbar_parton_shower: true, ttbar_shape: true, heavy_flavour: true,
+           nn_prefix: nn_m3abnv1_, nn_friend_prefixes: [nn_m3abnv1_, nn_m0k4abnv1_], nn_categories: k1, nn_binning: data_blind, ff_nn_fractions: true}
+sample_database: ../../KingMaker_sample_database/nanoAOD_v15/datasets.json   # sibling checkout; relative to this file
+ntuples:
+  server: root://cmsdcache-kit-disk.gridka.de
+  base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v8/CROWNRun
+  friends:                                                # the tau channels only: the em skim reads no friend
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v8/CROWNFriend/fastmtt, channels: [et, mt, tt]}
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v8/CROWNFriend/ff_v8, applies_to: [mc, embedding], channels: [et, mt, tt]}
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v8/CROWNFriend/ff_v8_data, applies_to: [data], channels: [et, mt, tt]}   # the data FF friends with their shifts (2026-12-06)
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v8/CROWNFriend/nn_v8, channels: [et, mt, tt]}
+skim_dir: /ceph/sdaigler/shapesmith/smrun2_binned_v8/skims/tau_ff_nn/{era}
+output_dir: /ceph/sdaigler/shapesmith/smrun2_binned_v8/output/tau_ff_nn_m3/{era}
+workers: 3                                                # portal2: RAM planned for 180 GB (v8 spec SH24: the skims with ~70 shift pairs)
+log_level: DEBUG
+combine: {cmssw_dir: /work/sdaigler/smhtt_ul/CMSSW_14_1_9, scram_arch: el9_amd64_gcc12, minimizer: "--cminFallbackAlgo Minuit2,Migrad,0:0.1"}

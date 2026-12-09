@@ -54,7 +54,9 @@ def test_only_the_v7b_fake_factor_runs_symmetrise():
     on = sorted(path.stem for path in (REPO / "configs").glob("*.yaml") if (yaml.safe_load(path.read_text()) or {}).get("switches", {}).get("symmetrise_ff_shifts"))
     nn = tuple(name for name in NN_FRIEND_RUNS if "_ff" in name)  # and the copies of the FF runs with the NN export and the NN friends
     validation = tuple(name for name in VALIDATION_RUNS if "_ff" in name)  # and the input validation of the FF run
-    assert on == sorted(V7B_FF_RUNS + ("smrun2_binned_v7b_ff_nn",) + nn + validation)
+    from tests.test_v8_runs import V8_RUNS  # noqa: PLC0415 (the runs of the shift production v8)
+
+    assert on == sorted(V7B_FF_RUNS + ("smrun2_binned_v7b_ff_nn",) + nn + validation + tuple(V8_RUNS))
 
 
 @pytest.mark.parametrize("era", ERAS)

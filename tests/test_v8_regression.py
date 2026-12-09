@@ -28,7 +28,7 @@ V7B_FF = {"embedding": ["et", "mt"], "study_uncertainties": True, "dy_correction
 
 def test_the_pinned_runs_are_those_before_the_shift_model():
     assert "8c60aae" in PINNED["state"] and "2146f73" in PINNED["state"]
-    assert len(NOMINAL_ONLY) == 64 and {name for name, _ in NOMINAL_ONLY} >= {"smrun2_binned_v7b_ff", "smrun2_binned_v7b_ff_w", "smrun2_binned_v7b_ff_nn_m0_v1", "smrun2_binned_v7b"}
+    assert len(NOMINAL_ONLY) == 68 and {name for name, _ in NOMINAL_ONLY} >= {"smrun2_binned_v7b_ff", "smrun2_binned_v7b_ff_w", "smrun2_binned_v7b_ff_nn_m0_v1", "smrun2_binned_v7b"}
 
 
 @pytest.mark.parametrize("name,era", NOMINAL_ONLY, ids=[f"{name}-{era}" for name, era in NOMINAL_ONLY])

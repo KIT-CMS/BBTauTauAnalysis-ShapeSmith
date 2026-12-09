@@ -139,7 +139,10 @@ def test_the_thesis_runs_are_2018_only():
 
 
 def test_every_run_yaml_stays_at_the_systematics_stage_s0():
-    """The stage switches (S0+, S1) are on only by -s overrides: every run YAML builds as before."""
+    """The stage switches (S0+, S1) are on only by -s overrides: every run YAML builds as before. The runs of the shift
+    production v8 are S1 in the YAML (v8 spec SH21, test_v8_runs.py)."""
+    from tests.test_v8_runs import V8_RUNS  # noqa: PLC0415 (test_v8_runs imports this module)
+
     for path in sorted((REPO / "configs").glob("*.yaml")):
         switches = (yaml.safe_load(path.read_text()) or {}).get("switches", {})
-        assert not set(STAGE_SWITCHES) & set(switches), path.name
+        assert bool(set(STAGE_SWITCHES) & set(switches)) == (path.stem in V8_RUNS), path.name

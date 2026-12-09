@@ -438,8 +438,24 @@ nuisances they share are named so. Spec: `docs/v7_spec.md` of the workspace, sec
 
 `shift_set: v8` (with `shape_systematics: true`) is the shift model of the production `smrun2_binned_v8` (v8 spec
 section 6, SH16-SH28): every CROWN shift of the simulated and embedded n-tuples of et, mt, tt and em is declared, and
-`crown_shifts` decides whether they are nuisances. No run YAML has it yet (the production does not exist): the model is
-tested on synthetic n-tuples and against the inventory of the CROWN tests.
+`crown_shifts` decides whether they are nuisances. The model is tested on synthetic n-tuples and against the inventory
+of the CROWN tests.
+
+**Runs** (SH21, `tests/test_v8_runs.py`): `smrun2_binned_v8_ff_nn.yaml` and its W+jets variant
+`smrun2_binned_v8_ff_w_nn.yaml` are the NN runs of v7b (`smrun2_binned_v7b_ff(_w)_nn_m0_v1.yaml`) on the production: one
+n-tuple base `smrun2_binned_v8/CROWNRun` for data, MC and embedding, the friends `fastmtt`, `ff_v8` (`ff_v8_w`; the data
+read `ff_v8_data` (`ff_v8_w_data`), produced again with the fake-factor shifts) and `nn_v8`, the stage S1 in the YAML, M3 (`nn_m3abnv1_`) with the fake factors of its NN categories (`ff_nn_fractions`).
+With `ff_nn_fractions` the tau skims keep the fake-factor columns of every model of `nn_friend_prefixes` and the inclusive
+ones, so AB_NV1 (`-s switches.nn_prefix=nn_m0k4abnv1_` with its own `output_dir`) reads the same skims. The S0 cards
+(the S0 regression of spec 9.3, the overrides in the YAML header) need skims of their own: the stand-ins of the embedding
+shifts are column variations the S1 skims do not record. The two fake-factor variants have their own skims, as `ff_v8`
+and `ff_v8_w` name their columns alike.
+
+```bash
+shapesmith skim -c configs/smrun2_binned_v8_ff_nn.yaml -s era=2018 --channels mt --samples TTTo2L2Nu   # a test skim
+shapesmith skim -c configs/smrun2_binned_v8_ff_nn.yaml -s era=<era>
+shapesmith hist -c configs/smrun2_binned_v8_ff_nn.yaml -s era=<era>
+```
 
 - **One table** (`systematics.crown_shifts_v8`, the table of spec 6.1): per channel and era every CROWN shift with
   its datacard nuisance, its kind (kinematic or weight) and the samples that have it. The CROWN names are those of

@@ -67,6 +67,9 @@ NN_RUNS = {"smrun2_binned_v7b_ff_nn": "smrun2_binned_v7b_ff"}  # NN run -> the r
 # FF v7c (v8 spec 9.0 Nr. 2): the v7b fake-factor measurement again on the same n-tuples, with its own skims (run and lumi
 # for the event key of data and embedding) and outputs, without a gallery until the payload is final
 FF_V7C_RUNS = {"ff_smrun2_binned_v7c": "ff_smrun2_binned_v7b", "ff_smrun2_binned_v7c_w": "ff_smrun2_binned_v7b_w"}
+# the fake-factor fractions per NN category and score (v8 spec V37, test_ff_nn_fractions.py) and the runs of the shift
+# production v8 (test_v8_runs.py)
+FRACTION_RUNS = ("smrun2_binned_v7b_nn_ff_fractions",)
 
 
 def load(name: str, era: str, *overrides: str):
@@ -85,7 +88,9 @@ def strings(value):
 
 
 def test_one_run_yaml_per_run_type():
-    assert {p.stem for p in (REPO / "configs").glob("*.yaml") if "smrun2" in p.stem} == set(RUNS) | set(REPRODUCED.values()) | set(NN_RUNS) | set(NN_FRIEND_RUNS) | set(VALIDATION_RUNS) | set(OUTPUT_RUNS) | set(FF_V7C_RUNS)
+    from tests.test_v8_runs import V8_RUNS  # noqa: PLC0415 (it imports the helpers of test_nn_runs, as this module does)
+
+    assert {p.stem for p in (REPO / "configs").glob("*.yaml") if "smrun2" in p.stem} == set(RUNS) | set(REPRODUCED.values()) | set(NN_RUNS) | set(NN_FRIEND_RUNS) | set(VALIDATION_RUNS) | set(OUTPUT_RUNS) | set(FF_V7C_RUNS) | set(FRACTION_RUNS) | set(V8_RUNS)
 
 
 def moved(value, old: str, new: str, renamed=()):
