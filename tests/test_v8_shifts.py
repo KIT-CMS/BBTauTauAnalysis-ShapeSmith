@@ -409,10 +409,12 @@ def test_the_kinematic_shifts_require_the_friend_columns(run2):
     kinds = {pair: INVENTORY["kinds"][family] for family, pairs in INVENTORY["pairs"]["2018/ttbar"]["mt"].items() for pair in pairs}
     kinds.update({pair: INVENTORY["kinds"][family] for family, pairs in INVENTORY["pairs"]["2018/embedding"]["mt"].items() for pair in pairs})
     kinds.update({pair: INVENTORY["kinds"][family] for family, pairs in INVENTORY["pairs"]["2018/dyjets"]["mt"].items() for pair in pairs})
+    fastmtt = ("m_fastmtt", "pt_fastmtt", "eta_fastmtt", "phi_fastmtt")
     for variation in crown_variations(channel):
         pair = variation.suffix[2:].removesuffix("Up").removesuffix("Down")
         kinematic = kinds.get(pair) == "kinematic"
-        assert variation.required == (friends if kinematic and not declared_only(variation) else ()), variation.name
+        expected = tuple(c for c in friends if c not in fastmtt) if pair.startswith(("CMS_scale_e_2018", "CMS_res_e_2018")) else friends  # no electron leg in mt
+        assert variation.required == (expected if kinematic and not declared_only(variation) else ()), variation.name
     assert friend_columns("em", TauSwitches(sample_lists=["x"], nn_friend=True, fastmtt_friend=True)) == ()  # em reads no friend
     ttbar = next(s for s in channel.samples if s.group == "TT")
     required = required_shifted(channel, ttbar)
@@ -421,8 +423,24 @@ def test_the_kinematic_shifts_require_the_friend_columns(run2):
     assert not [column for columns in required.values() for column in columns if column.startswith("fake_factor")]  # V31: the anti-isolated region books none
     assert "CMS_pileupUp" not in required and "CMS_eff_t_DeepTau2018v2p5_VSjet_dm_syst_2018Up" not in required  # weights leave the friends alone
     assert len(required) == 2 * (11 + 6 + 1 + 2 + 4 + 4)  # JES, JER regions, unclustered energy, electron ES, tau ES, mu -> tau ES
+    assert required["CMS_scale_e_13TeVUp"] == sorted(f"{column}__CMS_scale_e_2018Up" for column in NN)  # the vetoes only: FastMTT stays
     data = next(s for s in channel.samples if s.kind == "data")
     assert required_shifted(channel, data) == {}
+
+
+@pytest.mark.parametrize("channel_name,legs", [("et", True), ("mt", False), ("tt", False)])
+def test_the_electron_es_requires_fastmtt_only_with_an_electron_leg(run2, channel_name, legs):
+    """In mt and tt the electron ES moves only the vetoes (dilepton_veto, extraelec_veto in the v8 n-tuples of every
+    era): the FastMTT friend has no shift of it and stays nominal; the NN friend has it and must follow it (SH19)."""
+    embedding = [channel_name] if channel_name != "tt" else []
+    channel = v8(run2, "2018", channels=(channel_name,), embedding=embedding, nn_friend=True, nn_prefix="nn_m3abnv1_", fastmtt_friend=True, fit_categories="nn").channel(channel_name)
+    ttbar = next(s for s in channel.samples if s.group in ("TT", "TTT"))
+    required = required_shifted(channel, ttbar)
+    for kind in ("scale", "res"):
+        shifted = required[f"CMS_{kind}_e_13TeVUp"]
+        assert {f"{column}__CMS_{kind}_e_2018Up" for column in NN} <= set(shifted)
+        assert any("_fastmtt__" in column for column in shifted) == legs
+    assert all(any("_fastmtt__" in column for column in columns) for name, columns in required.items() if name.startswith("CMS_scale_j_"))  # the jets move the MET
 
 
 def _branches(channel, sample, friend_shifted=()) -> tuple[set[str], set[str]]:
@@ -453,7 +471,7 @@ def test_a_friend_without_a_kinematic_shift_stops_the_skim(run2):
     with pytest.raises(ValueError) as excinfo:
         check_shifts(channel, ttbar, columns, nominal_friends)
     problems = str(excinfo.value).split("; ")
-    assert len(problems) == 2 * (11 + 6 + 1 + 2 + 4 + 4) * 6 and all("the required column" in problem for problem in problems)
+    assert len(problems) == 2 * (11 + 6 + 1 + 4 + 4) * 6 + 2 * 2 * 2 and all("the required column" in problem for problem in problems)  # the electron ES: NN only
     assert not [problem for problem in problems if "VSjet" in problem or "pileup" in problem or "fake_factor" in problem or "CMS_scale_m_" in problem]
     emb = next(s for s in channel.samples if s.kind == "embedding")
     columns, nominal_friends = _branches(channel, emb)

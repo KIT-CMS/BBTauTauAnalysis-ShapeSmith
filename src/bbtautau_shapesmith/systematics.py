@@ -34,6 +34,7 @@ from bbtautau_shapesmith.constants import (
 from bbtautau_shapesmith.correlations import nuisance
 from bbtautau_shapesmith.processes import EMBEDDED, SIGNAL, VH_TAUTAU
 from bbtautau_shapesmith.theory_norms import RUNS_NORM
+from bbtautau_shapesmith.variables import FASTMTT_VARIABLES
 from bbtautau_shapesmith.weights import TOP_PT
 
 DIRECTIONS = ("Up", "Down")
@@ -286,6 +287,9 @@ class CrownShift:
     kinds: tuple[str, ...] = MC  # the sample kinds with the shift
     samples: str = ALL  # ALL, RECOIL (the recoil-corrected samples) or NO_RECOIL (every other one)
     part: str | None = None  # the part token where the nuisance is a sum of shifts (v8_variation_sums)
+    # it moves a leg or the MET, the inputs of FastMTT; False: only the lepton vetoes of the channel (the electron ES in
+    # mt and tt, which have no electron leg), so the FastMTT friend has no shift of it and stays nominal under it
+    legs: bool = True
 
 
 def _embedding_names(channel: str, era: str) -> dict[str, tuple[str, str]]:
@@ -325,7 +329,8 @@ def crown_shifts_v8(channel: str, era: str, sample_era: str | None = None, jer_r
     shifts.append(CrownShift(crown.unclustered_energy(source), name("CMS_scale_met_unclustered_energy", "met_unclustered"), True, samples=NO_RECOIL if recoil_era else ALL))
     if recoil_era:
         shifts += [CrownShift(crown.recoil(kind, source), name(f"CMS_htt_boson_{kind}_met", "recoil"), True, samples=RECOIL) for kind in ("scale", "res")]
-    shifts += [CrownShift(crown.electron_es(kind, source), name(f"CMS_{kind}_e_13TeV", "electron_es"), True) for kind in ("scale", "res")]
+    # in mt and tt the electron ES moves only the vetoes (dilepton_veto, extraelec_veto): no FastMTT shift of it
+    shifts += [CrownShift(crown.electron_es(kind, source), name(f"CMS_{kind}_e_13TeV", "electron_es"), True, legs=channel not in ("mt", "tt")) for kind in ("scale", "res")]
     # V25: the muon energy scale is produced (simulation and embedding) but no nuisance in S1
     shifts += [CrownShift(crown.muon_es(region, source), None, True, kinds=MC_AND_EMB) for region in crown.MUON_ES_REGIONS.get(channel, ())]
     if tau_channel:
@@ -370,6 +375,12 @@ def _shift_groups(shift: CrownShift, groups: Mapping[str, tuple[str, str]], samp
     return tuple(group for group in chosen if shift.samples == ALL or group not in RECOIL_GROUPS)
 
 
+def _required(shift: CrownShift, required: tuple[str, ...]) -> tuple[str, ...]:
+    """The friend columns a filled kinematic shift requires shifted: all of `required`, but the FastMTT variables for a
+    shift that moves no leg and not the MET (CrownShift.legs)."""
+    return required if shift.legs else tuple(column for column in required if column not in FASTMTT_VARIABLES)
+
+
 def v8_variations(channel: str, era: str, groups: Mapping[str, tuple[str, str]], nuisances: bool = True, required: tuple[str, ...] = (), jer_regions: bool = False) -> tuple[ColumnVariation, ...]:
     """The column variations of the v8 shifts of a channel (crown_shifts_v8). `groups`: sample group -> (kind, era
     of its n-tuples) of the simulated and embedded samples of the channel; a group borrowed from another era reads the
@@ -377,7 +388,8 @@ def v8_variations(channel: str, era: str, groups: Mapping[str, tuple[str, str]],
 
     With `nuisances` a shift with a nuisance is filled in the nominal region only (V31: the anti-isolated region books
     no CROWN shift, so the jet fakes carry the fake-factor uncertainties alone), under the name of its nuisance or of its
-    part; a kinematic one requires `required`, the friend columns that must follow it (SH19). Every other shift, and
+    part; a kinematic one requires `required`, the friend columns that must follow it (SH19; without the FastMTT ones if
+    it moves no leg, CrownShift.legs). Every other shift, and
     without `nuisances` all of them (the S0 cards of a production with shifts), is declared under its CROWN name without
     regions (SH26): the skim accepts its branches, nothing is filled."""
     result = ()
@@ -399,7 +411,7 @@ def v8_variations(channel: str, era: str, groups: Mapping[str, tuple[str, str]],
                     variation = f"{shift.nuisance}{direction}"
                 result += (ColumnVariation(
                     variation, crown.suffix(shift.crown, direction), applies_to=applies_to, regions=(NOMINAL,) if filled else (),
-                    groups=None if chosen == everyone else chosen, required=required if filled and shift.kinematic else (),
+                    groups=None if chosen == everyone else chosen, required=_required(shift, required) if filled and shift.kinematic else (),
                 ),)
     return result
 
