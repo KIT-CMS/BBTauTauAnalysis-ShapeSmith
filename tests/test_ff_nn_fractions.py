@@ -226,6 +226,17 @@ def test_the_jet_fakes_read_the_fake_factors_of_the_model():
     assert fake_factor_weight("tt", "raw", "p_") == "0.5 * p_fake_factor_1_raw * (id_tau_vsJet_Medium_1 < 0.5) + 0.5 * p_fake_factor_2_raw * (id_tau_vsJet_Medium_2 < 0.5)"
 
 
+def test_the_skims_keep_the_fake_factors_of_every_model():
+    """With ff_nn_fractions one skim serves the runs of every model of the friend and one with the inclusive fake
+    factors: it keeps all their columns (their shifts are read where the friend has them)."""
+    on, off = (build(ff_run(("mt", "tt"), ff_nn_fractions=fractions, nn_prefix=PREFIXES[0], nn_friend_prefixes=PREFIXES)) for fractions in (True, False))
+    for prefix in ("", *PREFIXES):
+        assert {f"{prefix}fake_factor", f"{prefix}fake_factor_raw"} <= set(on.channel("mt").keep_columns)
+        assert {f"{prefix}fake_factor_{leg}{raw}" for leg in (1, 2) for raw in ("", "_raw")} <= set(on.channel("tt").keep_columns)
+    assert "fake_factor_1" not in on.channel("mt").keep_columns and "fake_factor" not in on.channel("tt").keep_columns
+    assert not any("fake_factor" in c for name in ("mt", "tt") for c in off.channel(name).keep_columns)  # the run's own only
+
+
 def test_the_fraction_regions_and_variables(tmp_path):
     for channel in ("mt", "tt"):
         write_payload(tmp_path / f"fake_factors_{channel}.json.gz", channel)

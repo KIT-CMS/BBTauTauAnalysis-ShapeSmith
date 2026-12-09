@@ -186,6 +186,16 @@ def nn_friend_columns(switches: TauSwitches) -> tuple[str, ...]:
     return tuple(f"{prefix}{column}" for prefix in switches.nn_friend_prefixes for column in (NN_CLASS_COLUMN, NN_SCORE_COLUMN))
 
 
+def ff_model_columns(name: str, switches: TauSwitches) -> tuple[str, ...]:
+    """The fake-factor friend columns a tau skim keeps with ff_nn_fractions besides those the run reads: those of every
+    model of nn_friend_prefixes and the inclusive ones (V37), with their shifts where the friend has them, so that the
+    runs of all models, and one with the inclusive fake factors, share one skim."""
+    if not (switches.ff_nn_fractions and name in TAU_CHANNELS):
+        return ()
+    legs = ("tt_1", "tt_2") if name == "tt" else ("lt",)
+    return tuple(f"{prefix}{columns[leg]}" for prefix in ("", *switches.nn_friend_prefixes) for leg in legs for columns in (FF_COLUMNS, FF_RAW_COLUMNS))
+
+
 def fit_categories(switches: TauSwitches, processes: tuple[Process, ...]) -> tuple[Category, ...]:
     if switches.fit_categories == "control":
         return nominal_category()
@@ -245,7 +255,7 @@ def channel(name: str, era: str, switches: TauSwitches, channel_samples: tuple[S
         variables=variables,
         variations=btag_variations(era) + prefiring_variations() + column_variations(name, era, switches, own) + highpt,
         estimators=estimates,
-        keep_columns=("event", "run", "lumi", *nn_friend_columns(switches)) + (FASTMTT_INPUTS if switches.nn_validation else ()),
+        keep_columns=("event", "run", "lumi", *nn_friend_columns(switches), *ff_model_columns(name, switches)) + (FASTMTT_INPUTS if switches.nn_validation else ()),
     )
 
 
