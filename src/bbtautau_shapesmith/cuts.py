@@ -91,14 +91,14 @@ def anti_iso_cut(channel: str) -> str:
     return f"(({isolated(1)} & {anti_isolated(2)}) | ({anti_isolated(1)} & {isolated(2)}))"
 
 
-def regions(channel: str, jet_fakes: str, ff_type: str = "corrected") -> tuple[Region, ...]:
+def regions(channel: str, jet_fakes: str, ff_type: str = "corrected", ff_prefix: str = "") -> tuple[Region, ...]:
     """Estimation regions: same-sign always; the fake-factor region (FF friend weight of ff_type) in ff mode, the ABCD regions in mc mode.
 
     Genuine taus keep the Medium pass SF in the anti-isolated regions (TauFakeFactors and legacy precedent)."""
     anti = anti_iso_cut(channel)
     same_sign = Region("same_sign", replace_cuts={"os": SAME_SIGN})
     if jet_fakes == "ff":
-        return (same_sign, fake_factor_region(channel, ff_type))
+        return (same_sign, fake_factor_region(channel, ff_type, ff_prefix))
     return (
         same_sign,
         Region("abcd_same_sign", replace_cuts={"os": SAME_SIGN}),
@@ -107,16 +107,16 @@ def regions(channel: str, jet_fakes: str, ff_type: str = "corrected") -> tuple[R
     )
 
 
-def fake_factor_region(channel: str, ff_type: str = "corrected") -> Region:
+def fake_factor_region(channel: str, ff_type: str = "corrected", ff_prefix: str = "") -> Region:
     """The anti-isolated region with the fake-factor weight of the friend: the jetFakes estimate in ff mode, the MC jet
     fakes times the fake factor in mc mode (switch ff_transfer)."""
-    return Region("anti_iso", replace_cuts={"tau_iso": anti_iso_cut(channel)}, add_weights={"fake_factor": fake_factor_weight(channel, ff_type)})
+    return Region("anti_iso", replace_cuts={"tau_iso": anti_iso_cut(channel)}, add_weights={"fake_factor": fake_factor_weight(channel, ff_type, ff_prefix)})
 
 
-def same_sign_fake_factor_region(channel: str, ff_type: str = "corrected") -> Region:
+def same_sign_fake_factor_region(channel: str, ff_type: str = "corrected", ff_prefix: str = "") -> Region:
     """The anti-isolated part of the same-sign region with the fake-factor weight of the friend: the jet fakes of the
     same-sign region in ff mode (switch ff_same_sign)."""
-    return Region("same_sign_anti_iso", replace_cuts={"os": SAME_SIGN, "tau_iso": anti_iso_cut(channel)}, add_weights={"fake_factor": fake_factor_weight(channel, ff_type)})
+    return Region("same_sign_anti_iso", replace_cuts={"os": SAME_SIGN, "tau_iso": anti_iso_cut(channel)}, add_weights={"fake_factor": fake_factor_weight(channel, ff_type, ff_prefix)})
 
 
 def _pass_fail(name: str, cuts: dict[str, str], channel: str) -> tuple[Region, ...]:

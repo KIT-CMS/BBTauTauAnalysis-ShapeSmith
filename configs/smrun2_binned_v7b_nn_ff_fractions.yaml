@@ -1,0 +1,42 @@
+# v8 spec V37 (NV4b, way B, user decision of 2026-11-27): the measurement of the fake-factor fractions per NN category
+# and NN score of the models of the friend nn_v8 (M3 = nn_m3abnv1_, AB_NV1 = nn_m0k4abnv1_; CROWN sm_nn_classifier
+# MODELS), on v7b (under V1 v8-nominal = v7b-nominal; the inclusive FF v7c was measured on the same n-tuples). mc mode:
+# the unweighted fraction region of every fake-factor leg with every MC process (switch ff_fraction_regions,
+# ff_nn_fractions.py) and the check variables of the inclusive fractions in the edges of the v7c payload.
+# Its skims are copies of the input-validation skims (tau_control_nn of smrun2_binned_v7b_nn_validation_control.yaml)
+# with the columns of the pseudo NN friend of both models; the NN friend below is the production the copies claim:
+#   python scripts/pseudo_nn_friend.py -c configs/smrun2_binned_v7b_nn_ff_fractions.yaml -s era=<era> --channel <ch> \
+#       --source /ceph/sdaigler/shapesmith_test/nn-validate/skims/tau_control_nn/<era> \
+#       --crown ../../KingMaker/CROWN/analysis_configurations/bbtautau \
+#       --model payloads/nn_classifier/m3_abnv1_20261113=nn_m3abnv1_ --model payloads/nn_classifier/m0_k4_v7b5_wp_abnv1=nn_m0k4abnv1_
+#   shapesmith hist -c configs/smrun2_binned_v7b_nn_ff_fractions.yaml -s era=<era> --control --skip-systematics \
+#       --channels <ch> --regions <ff_fraction_ar | ff_fraction_ar_1,ff_fraction_ar_2 (tt)> --variables <FFfrac_* of ch>
+#   (per channel: the inclusive check variables FFfrac_incl_subleading_* exist in tt only)
+#   python scripts/ff_nn_fractions.py -c configs/smrun2_binned_v7b_nn_ff_fractions.yaml \
+#       --variant ff=<CROWN bbtautau>/payloads/fake_factors/sm/fake-factors-2026-11-24/{year} \
+#       --variant ff_w=<CROWN bbtautau>/payloads/fake_factors/sm/fake-factors-2026-11-24-w/{year} -o <output>
+# The sample lists are those of the source skims (with the borrowed VH -> tautau, which the fractions do not subtract:
+# they subtract the processes of the inclusive measurement, ff_measurement.legs).
+analysis: bbtautau_shapesmith.analysis:build
+era: "2018"
+channels: [et, mt, tt]
+switches: {sample_lists: ["sm_{era}_binned", "sm_{era}_borrowed", "sm_{era}_embedding"], jet_fakes: mc, embedding: [et, mt], crown_shifts: false, nn_friend: true, fit_categories: none, fastmtt_friend: true, control_regions: true, dy_correction: njets_btag,
+           nn_prefix: nn_m3abnv1_, nn_friend_prefixes: [nn_m3abnv1_, nn_m0k4abnv1_], nn_classes: [HH2B2Tau, tautau, Top, jetFakes, Other],
+           ff_fraction_regions: true,
+           ff_fraction_payload: "/work/sdaigler/bbtautau/KingMaker/CROWN/analysis_configurations/bbtautau/payloads/fake_factors/sm/fake-factors-2026-11-24/{year}/fake_factors_{channel}.json.gz"}
+sample_database: ../../KingMaker_sample_database/nanoAOD_v15/datasets.json   # sibling checkout; relative to this file
+ntuples:
+  server: root://cmsdcache-kit-disk.gridka.de
+  base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7/CROWNRun      # the data
+  bases:                                                  # the MC and the embedding: the re-production
+    mc: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7b/CROWNRun
+    embedding: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7b/CROWNRun
+  friends:
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7/CROWNFriend/fastmtt, applies_to: [data], channels: [et, mt, tt]}
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7b/CROWNFriend/fastmtt, applies_to: [mc, embedding], channels: [et, mt, tt]}
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7/CROWNFriend/nn_v8_pseudo, applies_to: [data], channels: [et, mt, tt]}
+    - {base: /store/user/sdaigler/CROWN/ntuples/smrun2_binned_v7b/CROWNFriend/nn_v8_pseudo, applies_to: [mc, embedding], channels: [et, mt, tt]}
+skim_dir: /ceph/sdaigler/shapesmith/smrun2_binned_v7b/skims/tau_control_nn_ff_fractions/{era}
+output_dir: /ceph/sdaigler/shapesmith/smrun2_binned_v7b/output/nn_ff_fractions/{era}
+workers: 4                                                # the big control skims: <= 4 workers (memory rule of 2026-10-26)
+log_level: INFO

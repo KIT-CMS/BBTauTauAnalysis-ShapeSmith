@@ -113,9 +113,10 @@ def embedding_weights(channel: str, era: str) -> dict[str, str]:
     }
 
 
-def fake_factor_weight(channel: str, ff_type: str = "corrected") -> str:
-    """The FF friend weight (corrected or raw) of the anti-isolated region; in tt each failing leg carries half of its fake factor."""
-    columns = FF_RAW_COLUMNS if ff_type == "raw" else FF_COLUMNS
+def fake_factor_weight(channel: str, ff_type: str = "corrected", prefix: str = "") -> str:
+    """The FF friend weight (corrected or raw) of the anti-isolated region; in tt each failing leg carries half of its
+    fake factor. `prefix`: the columns of an NN model, whose fractions are those of its NN categories (v8 spec V37)."""
+    columns = {leg: f"{prefix}{column}" for leg, column in (FF_RAW_COLUMNS if ff_type == "raw" else FF_COLUMNS).items()}
     if channel in LT_CHANNELS:
         return columns["lt"]
     return (
